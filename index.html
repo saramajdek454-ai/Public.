@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8" />
+<title>7-ganger Snake</title>
+<style>
+    body {
+        background: #111;
+        color: white;
+        font-family: Arial, sans-serif;
+        text-align: center;
+        margin-top: 20px;
+    }
+    #gameCanvas {
+        background: #222;
+        border: 3px solid #4CAF50;
+        display: block;
+        margin: 20px auto;
+    }
+</style>
+</head>
+
+<body>
+<h1>🐍 7-ganger Snake</h1>
+<p>Bruk piltastene for å styre. Spis riktig svar!</p>
+<canvas id="gameCanvas" width="400" height="400"></canvas>
+
+<script>
+// Canvas
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+// Snake
+let snake = [{x: 200, y: 200}];
+let dx = 20, dy = 0;
+
+// Oppgave (7-ganger)
+let a = 7;
+let b = Math.floor(Math.random() * 11);
+let correctAnswer = a * b;
+
+// Feil tall på brettet
+let wrongAnswers = [];
+
+// Mat-posisjon
+let foodX, foodY;
+
+// Spillstatus
+let score = 0;
+let gameRunning = true;
+
+// Tegnestørrelse
+const box = 20;
+
+// Start spill
+placeFood();
+placeWrongAnswers();
+document.addEventListener("keydown", changeDirection);
+setInterval(gameLoop, 120);
+
+
+// --------------------LOGIKK-------------------------
+
+function gameLoop() {
+    if (!gameRunning) return;
+
+    clearCanvas();
+    drawQuestion();
+    drawSnake();
+    drawFood();
+    drawWrongAnswers();
+    moveSnake();
+    checkCollision();
+}
+
+function clearCanvas() {
+    ctx.fillStyle = "#222";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+function drawQuestion() {
+    ctx.fillStyle = "white";
+    ctx.font = "18px Arial";
+    ctx.fillText(`Hva er ${a} × ${b}? (Poeng: ${score})`, 10, 20);
+}
+
+function drawSnake() {
+    ctx.fillStyle = "#4CAF50";
+    snake.forEach(part => ctx.fillRect(part.x, part.y, box, box));
+}
+
+function drawFood() {
+    ctx.fillStyle = "yellow";
+    ctx.fillRect(foodX, foodY, box, box);
+}
+
+function drawWrongAnswers() {
+    ctx.fillStyle = "red";
+    wrongAnswers.forEach(ans => {
+        ctx.fillRect(ans.x, ans.y, box, box);
+    });
+}
+
+function moveSnake() {
+    const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+    snake.unshift(head);
+
+    // Spiser MAT
+    if (head.x === foodX && head.y === foodY) {
+        score++;
+        newQuestion();
+    } else {
+        snake.pop();
+    }
+}
+
+function checkCollision() {
+    const head = snake[0];
+
+    // Veggtreff
+    if (head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height) {
+        endGame();
+    }
+
+    // Treff på FEIL svar
+    for (let w of wrongAnswers) {
+        if (head.x === w.x && head.y === w.y) {
+            endGame();
+        }
+    }
+
+    // Treff på egen kropp
+    for (let i = 4; i < snake.length; i++) {
+        if (snake[i].x === head.x && snake[i].y === head.y) {
+            endGame();
+        }
+    }
+}
+
+function changeDirection(e) {
+    if (e.key === "ArrowUp" && dy === 0) { dx = 0; dy = -20; }
+    if (e.key === "ArrowDown" && dy === 0) { dx = 0; dy = 20; }
+    if (e.key === "ArrowLeft" && dx === 0) { dx = -20; dy = 0; }
+    if (e.key === "ArrowRight" && dx === 0) { dx = 20; dy = 0; }
+}
+
+function placeFood() {
+    foodX = Math.floor(Math.random() * 20) * 20;
+    foodY = Math.floor(Math.random() * 20) * 20;
+}
+
+function placeWrongAnswers() {
+    wrongAnswers = [];
+    for (let i = 0; i < 3; i++) {
+        wrongAnswers.push({
+            x: Math.floor(Math.random() * 20) * 20,
+            y: Math.floor(Math.random() * 20) * 20
+        });
+    }
+}
+
+function newQuestion() {
+    b = Math.floor(Math.random() * 11);
+    correctAnswer = a * b;
+
+    placeFood();
+    placeWrongAnswers();
+}
+
+function endGame() {
+    gameRunning = false;
+    alert(`Game Over! Du fikk ${score} poeng.`);
+}
+</script>
+</body>
+</html>
